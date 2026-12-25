@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MOHAMMED-GHANIM-SIDDIQUI/MOHAMMED-GHANIM-SIDDIQUI/main/assets/churn-dark.svg"><img src="https://raw.githubusercontent.com/MOHAMMED-GHANIM-SIDDIQUI/MOHAMMED-GHANIM-SIDDIQUI/main/assets/churn-light.svg" width="100%" alt="Customer intelligence: finds which customers may leave and what might keep them"></picture>
+
 # Customer Intelligence Platform
 
 > Predict churn, optimize retention, and maximize revenue with an AI-powered customer analytics dashboard.
