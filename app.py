@@ -635,7 +635,7 @@ st.set_page_config(
 )
 
 
-@st.cache_resource(show_spinner="Building customer intelligence pipeline...")
+@st.cache_resource(show_spinner="Preparing the data...")
 def load_pipeline_data() -> PipelineResult:
     """Run and cache the synthetic data, segmentation, churn, and spend models."""
 
@@ -760,10 +760,10 @@ def render_hero() -> None:
     st.markdown(
         """
         <section class="hero">
-            <div class="section-eyebrow">Enterprise Analytics Suite</div>
+            <div class="section-eyebrow">Sample customer data</div>
             <h1>Customer Intelligence Platform</h1>
-            <p>Predict churn, optimize retention, maximize revenue</p>
-            <div class="hero-status">Live intelligence workspace | Segments | Churn | Revenue | Actions</div>
+            <p>Customer segments, churn risk and expected spend</p>
+            <div class="hero-status">Segments | Churn | Revenue | Actions</div>
         </section>
         """,
         unsafe_allow_html=True,
@@ -787,7 +787,7 @@ def render_section_title(icon: str, title: str, subtitle: str = "", badge: str =
         f"""
         <div class="section-title">
             <div>
-                <div class="section-eyebrow">Insight Module</div>
+                <div class="section-eyebrow">Insights</div>
                 <h2>{title}</h2>
                 <p>{subtitle}</p>
             </div>
@@ -828,13 +828,13 @@ def trend_badge(current: float, benchmark: float, inverse: bool = False) -> tupl
     """Return a compact trend indicator for KPI cards."""
 
     if pd.isna(current) or pd.isna(benchmark) or benchmark == 0:
-        return "trend-neutral", "â†’ benchmark unavailable"
+        return "trend-neutral", "→ benchmark unavailable"
     delta = (current - benchmark) / abs(benchmark)
     is_positive = delta >= 0
     if inverse:
         is_positive = not is_positive
     css_class = "trend-up" if is_positive else "trend-down"
-    arrow = "â†‘" if delta >= 0 else "â†“"
+    arrow = "↑" if delta >= 0 else "↓"
     return css_class, f"{arrow} {abs(delta):.1%} vs full base"
 
 
@@ -852,11 +852,11 @@ def kpi_delta_card(current: float, benchmark: float, inverse: bool = False) -> t
     """Return card delta text, visual tone, and arrow for custom KPIs."""
 
     if pd.isna(current) or pd.isna(benchmark) or benchmark == 0:
-        return "Benchmark unavailable", "neutral", "â€¢"
+        return "Benchmark unavailable", "neutral", "•"
     delta = (current - benchmark) / abs(benchmark)
     is_good = delta < 0 if inverse else delta >= 0
     tone = "good" if is_good else "risk"
-    arrow = "â†‘" if delta >= 0 else "â†“"
+    arrow = "↑" if delta >= 0 else "↓"
     return f"{delta:+.1%} vs full base", tone, arrow
 
 
@@ -948,8 +948,8 @@ def render_executive_alert(filtered: pd.DataFrame) -> None:
     st.markdown(
         f"""
         <div class="executive-alert">
-            <strong>Critical exposure: {high_risk_share:.0%} of selected customers are high-risk, contributing {format_currency(exposure)} in revenue exposure.</strong>
-            <span>Prioritize the highest-value accounts before reviewing lower-risk cohorts.</span>
+            <strong>{high_risk_share:.0%} of the selected customers are at high risk, with {format_currency(exposure)} of expected spend.</strong>
+            <span>Start with the customers who spend the most.</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -993,14 +993,14 @@ def render_business_rules() -> tuple[float, float, dict[str, str]]:
     st.sidebar.markdown(
         """
         <div class="sidebar-brand">
-            <div class="eyebrow">Control Panel</div>
+            <div class="eyebrow">Settings</div>
             <div class="title">Customer Intelligence</div>
         </div>
         <div class="control-label">Business Rules</div>
         """,
         unsafe_allow_html=True,
     )
-    if st.sidebar.button("Run Demo Pipeline", width="stretch"):
+    if st.sidebar.button("Load sample data", width="stretch"):
         load_pipeline_data.clear()
         st.rerun()
 
@@ -1217,15 +1217,15 @@ def render_kpis(dashboard: pd.DataFrame, filtered: pd.DataFrame) -> None:
     render_decision_kpi_grid(
         [
             {
-                "icon": "ðŸ‘¥",
+                "icon": "👥",
                 "label": "Total Customers",
                 "value": f"{total_customers:,}",
                 "delta": f"{selected_share:.1%} selected",
                 "tone": "neutral",
-                "arrow": "â€¢",
+                "arrow": "•",
             },
             {
-                "icon": "âš ",
+                "icon": "⚠",
                 "label": "Churn Rate",
                 "value": format_percent(churn_rate),
                 "delta": churn_delta,
@@ -1233,7 +1233,7 @@ def render_kpis(dashboard: pd.DataFrame, filtered: pd.DataFrame) -> None:
                 "arrow": churn_arrow,
             },
             {
-                "icon": "ðŸ’¸",
+                "icon": "💸",
                 "label": "Revenue at Risk",
                 "value": format_currency(revenue_at_risk),
                 "delta": revenue_delta,
@@ -1241,7 +1241,7 @@ def render_kpis(dashboard: pd.DataFrame, filtered: pd.DataFrame) -> None:
                 "arrow": revenue_arrow,
             },
             {
-                "icon": "ðŸ’Ž",
+                "icon": "💎",
                 "label": "Avg Customer Value",
                 "value": format_currency(avg_customer_value),
                 "delta": value_delta,
@@ -1270,12 +1270,12 @@ def render_risk_distribution(filtered: pd.DataFrame) -> None:
     render_decision_kpi_grid(
         [
             {
-                "icon": {"low": "âœ“", "medium": "!", "high": "âš "}[risk],
+                "icon": {"low": "✓", "medium": "!", "high": "⚠"}[risk],
                 "label": f"{RISK_LABELS[risk]} Risk",
                 "value": f"{int(counts[risk]):,}",
                 "delta": f"{counts[risk] / total:.1%} of selected customers",
                 "tone": {"low": "good", "medium": "neutral", "high": "risk"}[risk],
-                "arrow": {"low": "â†‘", "medium": "â€¢", "high": "â†“"}[risk],
+                "arrow": {"low": "↑", "medium": "•", "high": "↓"}[risk],
             }
             for risk in RISK_ORDER
         ]
@@ -1359,22 +1359,22 @@ def render_action_insights(filtered: pd.DataFrame) -> None:
 def render_executive_summary(dashboard: pd.DataFrame, filtered: pd.DataFrame) -> None:
     """Render the primary business overview."""
 
-    render_section_title("ðŸ“Š", "Executive KPI Strip", "WHAT: customer health, churn risk, and revenue exposure.")
-    st.markdown('<div class="narrative-step">1. WHAT changed</div>', unsafe_allow_html=True)
+    render_section_title("📊", "Summary", "Customers, churn risk and expected spend.")
+    st.markdown('<div class="narrative-step">Key numbers</div>', unsafe_allow_html=True)
     render_kpis(dashboard, filtered)
     if render_empty_state(filtered):
         return
 
     render_executive_alert(filtered)
     insights, top_panel = build_executive_insights(dashboard, filtered)
-    render_section_title("ðŸ§ ", "Key Insights", "WHY: AI-style business readouts generated from model outputs.", "Decision layer")
-    st.markdown('<div class="narrative-step">2. WHY it matters</div>', unsafe_allow_html=True)
+    render_section_title("🧠", "Main points", "Written from the model results.", "Summary")
+    st.markdown('<div class="narrative-step">Reasons</div>', unsafe_allow_html=True)
     render_insight_grid(insights)
-    render_section_title("ðŸ§¾", "Top Insights Panel", "The fastest read on segment risk, revenue concentration, and recommended action.")
+    render_section_title("🧾", "Segments to look at first", "Where the risk and the expected spend are highest.")
     render_top_insights_panel(top_panel)
 
-    render_section_title("ðŸ“ˆ", "Risk Distribution", "Low, medium, and high-risk customer composition.", "Live risk mix")
-    st.markdown('<div class="narrative-step">3. WHERE risk is concentrated</div>', unsafe_allow_html=True)
+    render_section_title("📈", "Risk Distribution", "Customers with low, medium and high churn risk.", "Current mix")
+    st.markdown('<div class="narrative-step">Where the risk is</div>', unsafe_allow_html=True)
     render_card_start()
     render_risk_distribution(filtered)
     risk_mix = (
@@ -1386,7 +1386,7 @@ def render_executive_summary(dashboard: pd.DataFrame, filtered: pd.DataFrame) ->
     st.plotly_chart(risk_bar_chart(risk_mix, "risk_band", "customers", "Customers by risk band"), width="stretch")
     render_card_end()
 
-    render_section_title("ðŸ’°", "Revenue at Risk Breakdown", "Prioritize the customers and segments with the most exposed revenue.")
+    render_section_title("💰", "Revenue at risk", "Expected spend from customers who may leave.")
     left, right = st.columns([1, 1])
     with left:
         render_card_start()
@@ -1430,7 +1430,7 @@ def render_executive_summary(dashboard: pd.DataFrame, filtered: pd.DataFrame) ->
         )
         render_card_end()
 
-    render_section_title("ðŸ§¬", "Customer Segments", "Segment economics and revenue exposure for targeted plays.")
+    render_section_title("🧬", "Customer Segments", "Size, spend and churn risk of each segment.")
     render_card_start()
     segment_risk["avg_churn_probability_pct"] = segment_risk["avg_churn_probability"] * 100
     st.dataframe(
@@ -1447,13 +1447,13 @@ def render_executive_summary(dashboard: pd.DataFrame, filtered: pd.DataFrame) ->
     )
     render_card_end()
 
-    render_section_title("ðŸŽ¯", "Action Recommendations", "CRM-ready retention actions grouped by risk and business priority.")
-    st.markdown('<div class="narrative-step">4. WHAT TO DO next</div>', unsafe_allow_html=True)
+    render_section_title("🎯", "Suggested actions", "Grouped by churn risk and expected spend.")
+    st.markdown('<div class="narrative-step">Next steps</div>', unsafe_allow_html=True)
     render_card_start()
     render_action_insights(filtered)
     render_card_end()
 
-    render_section_title("ðŸ“‹", "Customer Intelligence Table", "Top customers ranked by risk, revenue exposure, and action priority.")
+    render_section_title("📋", "Customer table", "Customers sorted by churn risk and expected spend.")
     render_card_start()
     render_customer_intelligence_table(filtered)
     render_card_end()
@@ -1465,7 +1465,7 @@ def render_segments(result: PipelineResult, filtered: pd.DataFrame) -> None:
     if render_empty_state(filtered):
         return
 
-    render_section_title("ðŸ§¬", "Customer Segments", "Behavioral clusters for targeted growth and retention strategy.")
+    render_section_title("🧬", "Customer Segments", "Customers grouped by how they buy.")
     profile = result.segmentation.segment_profile.reset_index()
     segment_counts = filtered.groupby("segment").size().rename("filtered_customers")
     profile = profile.merge(segment_counts, on="segment", how="left").fillna({"filtered_customers": 0})
@@ -1538,7 +1538,7 @@ def render_retention(filtered: pd.DataFrame) -> None:
     if render_empty_state(filtered):
         return
 
-    render_section_title("ðŸŽ¯", "Retention Command Center", "Identify who needs attention and which action should happen next.")
+    render_section_title("🎯", "Customers to contact", "Customers at risk of leaving, with a suggested action for each.")
     render_card_start()
     st.markdown("#### Risk mix")
     render_risk_distribution(filtered)
@@ -1555,7 +1555,7 @@ def render_retention(filtered: pd.DataFrame) -> None:
     st.plotly_chart(risk_bar_chart(risk_mix, "risk_band", "customers", "Retention risk mix"), width="stretch")
     render_card_end()
 
-    render_section_title("ðŸ“‹", "Retention Priority Queue", "Top customers sorted by action priority and exposed revenue.")
+    render_section_title("📋", "Contact list", "Sorted by priority and expected spend.")
     render_card_start()
     queue_columns = [
         "customer_id",
@@ -1605,7 +1605,7 @@ def render_forecast(filtered: pd.DataFrame) -> None:
     if render_empty_state(filtered):
         return
 
-    render_section_title("ðŸ’°", "Revenue Forecast", "Explore predicted next-month spend and business drivers.")
+    render_section_title("💰", "Revenue Forecast", "Expected spend for next month and what affects it.")
     left, right = st.columns(2)
     with left:
         render_card_start()
@@ -1656,7 +1656,7 @@ def render_forecast(filtered: pd.DataFrame) -> None:
 def render_customer_explorer(result: PipelineResult, dashboard: pd.DataFrame, filtered: pd.DataFrame) -> None:
     """Render customer table and single-customer lookup."""
 
-    render_section_title("ðŸ“‹", "Customer Intelligence Table", "Search, sort, and inspect customer-level predictions.")
+    render_section_title("📋", "Customer table", "Search and sort the predictions for each customer.")
     render_card_start()
     table_columns = [
         "customer_id",
@@ -1700,7 +1700,7 @@ def render_customer_explorer(result: PipelineResult, dashboard: pd.DataFrame, fi
     )
     render_card_end()
 
-    render_section_title("ðŸ”Ž", "Customer Lookup", "Drill into an individual customer profile and recommended action.")
+    render_section_title("🔎", "Customer Lookup", "Look up one customer and the suggested action.")
     render_card_start()
     customer_id = st.number_input(
         "Customer ID",
@@ -1746,7 +1746,7 @@ def render_manual_scorer(
 ) -> None:
     """Render a single-customer what-if scorer."""
 
-    render_section_title("âœ¨", "Single Customer Scorer", "Tune customer inputs and get an immediate retention recommendation.")
+    render_section_title("✨", "Score one customer", "Enter the details to get a churn risk and a suggested action.")
     render_card_start()
     with st.form("manual_customer_scorer"):
         col1, col2, col3 = st.columns(3)
@@ -1857,7 +1857,7 @@ def render_upload_scorer(
 ) -> None:
     """Render CSV upload scoring for user-provided customer data."""
 
-    render_section_title("ðŸ“‚", "Bulk CSV Scorer", "Upload company customer data, map columns, score, and export CRM-ready actions.")
+    render_section_title("📂", "Score a CSV file", "Upload customer data, match the columns, and download the results.")
     render_card_start()
     template = pd.DataFrame(
         [
@@ -1962,7 +1962,7 @@ def render_data_contract() -> None:
             {"field": "order_value_std", "meaning": "Variation in order amounts", "typical_source": "Orders table"},
         ]
     )
-    render_section_title("ðŸ§¾", "Company Data Contract", "The feature contract needed to use the platform with production data.")
+    render_section_title("🧾", "Required columns", "The columns needed to use this with your own data.")
     render_card_start()
     st.dataframe(schema, width="stretch", hide_index=True)
 
@@ -2019,7 +2019,7 @@ def render_model_performance(result: PipelineResult) -> None:
         ]
     )
 
-    render_section_title("ðŸ§ ", "Model Performance", "Diagnostics for churn classification and spend forecasting.")
+    render_section_title("🧠", "Model Performance", "How accurate the churn and spend models are.")
     left, right = st.columns(2)
     with left:
         render_card_start()
@@ -2042,7 +2042,7 @@ def main() -> None:
     """Render the Streamlit dashboard."""
 
     inject_global_css()
-    with st.status("Building customer intelligence pipeline...", expanded=False) as status:
+    with st.status("Preparing the data...", expanded=False) as status:
         st.write("Running predictive models...")
         st.write("Generating insights...")
         result = load_pipeline_data()
@@ -2055,7 +2055,7 @@ def main() -> None:
 
     render_hero()
 
-    tabs = st.tabs(["Executive", "Segments", "Retention", "Forecast", "Customers", "Score New Data", "Models"])
+    tabs = st.tabs(["Summary", "Segments", "Retention", "Forecast", "Customers", "Score New Data", "Models"])
     with tabs[0]:
         render_executive_summary(dashboard, filtered)
     with tabs[1]:
